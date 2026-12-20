@@ -1,0 +1,35 @@
+flowchart TD
+  Citizen["Citizen"]
+  Admin["Administrator"]
+
+  P21(["2.1 Validate Form & GPS\n(Zod + LocationPickerMap)"])
+  P22(["2.2 Validate & Upload Media\n(JPEG/PNG/WebP <= 5 MB)"])
+  P23(["2.3 Allocate Sequential ID\n(Transaction: CC-YYYY-XXXX)"])
+  P24(["2.4 Create Complaint &\nInitial History Entry"])
+
+  P31(["3.1 Verify Admin Claim &\nLoad Existing Issue"])
+  P32(["3.2 Check State Transition\n(STATUS_TRANSITIONS)"])
+  P33(["3.3 Commit Status, Assignment,\nAudit Log & Alert"])
+  P34(["3.4 Trigger Analytics Sync\n(onComplaintWritten)"])
+
+  Counters[("counters")]
+  Storage[("Firebase Storage")]
+  Complaints[("complaints")]
+  History[("statusHistory")]
+  Notifications[("notifications")]
+  Analytics[("analytics/overview")]
+
+  Citizen --> P21
+  P21 -->|Images Valid| P22 --> Storage
+  P22 -->|Download URLs| P23 <--> Counters
+  P23 --> P24
+  P24 --> Complaints
+  P24 --> History
+  P24 --> Notifications
+
+  Admin --> P31 --> Complaints
+  P31 --> P32 --> P33
+  P33 --> Complaints
+  P33 --> History
+  P33 --> Notifications
+  Complaints -->|onDocumentWritten| P34 --> Analytics

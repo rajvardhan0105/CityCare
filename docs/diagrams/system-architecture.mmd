@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Client["Client Tier (React 18 + TypeScript + Vite + Leaflet)"]
+    CitizenUI["Citizen Portal\n(Dashboard, Submit Issue, My Complaints + Map View, Track)"]
+    AdminUI["Admin Portal\n(Dashboard, Live Issue Map, Triage, Assign, Users, Analytics)"]
+    Services["TypeScript Service Layer\n(Zod Validation, React Query/Context, Hooks)"]
+    CitizenUI --> Services
+    AdminUI --> Services
+  end
+
+  subgraph Firebase["Firebase Cloud Platform"]
+    Auth["Firebase Authentication\n(JWT + Custom Claims: citizen | admin)"]
+    Rules["Firestore & Storage Rules\n(Role & Ownership Enforcement)"]
+    Firestore[("Cloud Firestore\nusers, complaints, departments,\nstatusHistory, notifications, analytics")]
+    Storage[("Firebase Storage\ncomplaints/, profiles/")]
+    Functions["Cloud Functions v2\ncreateComplaint, updateComplaintStatus,\nmanageUserAccount, recomputeAnalytics,\nonComplaintWritten"]
+  end
+
+  Tiles["OpenStreetMap Tile Server\n(Leaflet Map Rendering)"]
+
+  Services -->|HTTPS Auth| Auth
+  Services -->|Callable RPC| Functions
+  Services -->|Realtime Listeners| Rules --> Firestore
+  Services -->|Media Upload| Rules --> Storage
+  CitizenUI -->|Map Tiles| Tiles
+  AdminUI -->|Map Tiles| Tiles
+  Functions -->|Admin SDK Writes & Auth Claims| Firestore
+  Functions -->|Custom Claims| Auth

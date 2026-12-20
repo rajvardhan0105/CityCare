@@ -1,0 +1,11 @@
+flowchart LR
+  Citizen["Citizen"]
+  Admin["Municipal Administrator"]
+  CityCare(["0.0 CityCare Smart City\nIssue Reporting & Management System"])
+  OSM["OpenStreetMap Tile Provider"]
+
+  Citizen -->|"Registration, Geo-tagged Issues,\nEvidence Photos, Profile Updates"| CityCare
+  CityCare -->|"Complaint ID (CC-YYYY-XXXX),\nLive Status Updates, Map Pins, Alerts"| Citizen
+  Admin -->|"Department Assignments, Status Decisions,\nStaff Allocation, Role Governance"| CityCare
+  CityCare -->|"Citywide Issue Map, Analytics Dashboards,\nCSV Reports, User/Dept State"| Admin
+  CityCare <-->|"Map Tiles & Coordinates"| OSM

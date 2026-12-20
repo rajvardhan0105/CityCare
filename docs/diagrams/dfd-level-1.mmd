@@ -1,0 +1,40 @@
+flowchart TD
+  Citizen["Citizen"]
+  Admin["Municipal Administrator"]
+
+  P1(["1.0 Identity & Role\nAuthentication"])
+  P2(["2.0 Issue Reporting &\nEvidence Upload"])
+  P3(["3.0 Triage, Assignment &\nStatus Workflow"])
+  P4(["4.0 Geospatial Mapping &\nReal-time Notifications"])
+  P5(["5.0 Department Governance &\nCity Analytics"])
+
+  D1[("D1: users")]
+  D2[("D2: complaints & statusHistory")]
+  D3[("D3: Media Storage")]
+  D4[("D4: departments")]
+  D5[("D5: notifications")]
+  D6[("D6: analytics")]
+
+  Citizen -->|Credentials & Profile| P1
+  Admin -->|Admin Credentials| P1
+  P1 <-->|Profile & Claims| D1
+
+  Citizen -->|Issue Details + Coordinates + Images| P2
+  P2 -->|Upload Images| D3
+  P2 -->|Verified Complaint + History| D2
+  P2 -->|Confirmation Alert| D5
+
+  Admin -->|Department + Status + Remarks| P3
+  P3 <-->|Validate State & Record Audit| D2
+  P3 -->|Read Depts/Staff| D4
+  P3 -->|Status Notification| D5
+
+  Citizen -->|Query Issues & Timeline| P4
+  Admin -->|Filter Live Issue Map| P4
+  D2 -->|Complaint Pins & Statuses| P4
+  D5 -->|Real-time Alerts| P4
+
+  Admin -->|Dept CRUD / Recompute| P5
+  D2 -->|Aggregated Counts| P5
+  D4 <-->|Department Data| P5
+  P5 -->|Overview Snapshot| D6

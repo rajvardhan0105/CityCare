@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#DBEAFE"/>
+  <rect y="210" width="640" height="150" fill="#64748B"/>
+  <rect x="195" y="185" width="250" height="32" rx="6" fill="#475569"/>
+  <path d="M295 190 Q315 110 345 190" stroke="#0284C7" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M270 190 Q315 80 375 190" stroke="#38BDF8" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <ellipse cx="325" cy="282" rx="195" ry="42" fill="#0EA5E9" opacity="0.65"/>
+  <ellipse cx="325" cy="282" rx="135" ry="24" fill="#38BDF8" opacity="0.5"/>
+  <rect x="20" y="18" width="240" height="34" rx="8" fill="#0F172A" opacity="0.85"/>
+  <text x="34" y="40" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">FIELD PHOTO • WATER MAIN LEAK</text>
+</svg>

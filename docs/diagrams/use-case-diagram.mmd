@@ -1,0 +1,35 @@
+flowchart LR
+  Citizen(["Citizen"])
+  Admin(["Municipal Admin"])
+  System(["Cloud Functions v2"])
+
+  subgraph CityCare["CityCare Platform Use Cases"]
+    UC1("Register & Manage Profile")
+    UC2("Submit Geo-tagged Issue with Evidence Photos")
+    UC3("Track Live Complaint Timeline & Map Location")
+    UC4("Receive Real-time Status Notifications")
+    UC5("Explore Citywide Interactive Live Issue Map")
+    UC6("Assign Department & Field Staff")
+    UC7("Advance Workflow Status with Audit Remarks")
+    UC8("Manage Municipal Departments & Staff Roster")
+    UC9("Govern Citizen/Admin Roles & Account Status")
+    UC10("View Analytics Charts & Export CSV Reports")
+    UC11("Enforce State Machine & Rebuild Analytics")
+  end
+
+  Citizen --> UC1
+  Citizen --> UC2
+  Citizen --> UC3
+  Citizen --> UC4
+  Citizen --> UC5
+
+  Admin --> UC5
+  Admin --> UC6
+  Admin --> UC7
+  Admin --> UC8
+  Admin --> UC9
+  Admin --> UC10
+
+  UC2 --> UC11
+  UC7 --> UC11
+  System --> UC11

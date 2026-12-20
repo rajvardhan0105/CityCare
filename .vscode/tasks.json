@@ -1,0 +1,62 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start CityCare Dev Server",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE v[0-9.]+",
+          "endsPattern": "Local:\\s+http://localhost:5173/"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Build Frontend",
+      "type": "npm",
+      "script": "build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Build Cloud Functions",
+      "type": "npm",
+      "script": "functions:build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Build CityCare (Frontend + Functions)",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Build Frontend", "Build Cloud Functions"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Run CityCare Tests",
+      "type": "npm",
+      "script": "test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Start Firebase Emulators",
+      "type": "npm",
+      "script": "emulators",
+      "isBackground": true
+    }
+  ]
+}
