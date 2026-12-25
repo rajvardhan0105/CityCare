@@ -15,13 +15,13 @@ CityCare is a full-stack civic issue reporting and municipal management platform
 ## Key Features
 
 - **Public Transparency Portal**:
-  - Responsive landing page with **Live Civic Pulse** stats & 1-click **Launch Citizen Demo** / **Launch Admin Demo** actions.
+  - Responsive landing page with **Live Civic Pulse** stats, **Quick Track ID** search bar, **Top Community-Backed Issues** feed, and 1-click **Launch Citizen Demo** / **Launch Admin Demo** actions.
   - **Public Live Issue Explorer** (`/explore`) with interactive Leaflet map pins, category/priority filters, and community priority upvoting.
-  - **Public Complaint Tracker** (`/track`) with sample ID quick-chips (`CC-2026-0001` .. `CC-2026-0004`), SLA badges, field evidence gallery, and audit timeline.
+  - **Public Complaint Tracker** (`/track`) with sample ID quick-chips (`CC-2026-0001` .. `CC-2026-0004`), visual **5-stage Civic Resolution Stepper**, SLA badges, field evidence gallery, and audit timeline.
   - **Municipal Helpdesk Inquiry Desk** (`/contact`) generating trackable inquiry reference IDs (`INQ-YYYY-XXXX`).
 - **Citizen Portal**:
-  - Real-time KPI dashboard + geotagged **Interactive Issue Map** preview (`CityIssueMap`).
-  - Geo-tagged complaint submission with interactive map pin picker, **Quick Ward Jump presets**, GPS support, and validated multi-image uploads (up to 5 JPEG/PNG/WebP photos, <= 5 MB each).
+  - Real-time KPI dashboard + geotagged **Interactive Issue Map** preview (`CityIssueMap`) + 1-click **Demo Role Switcher** in the header.
+  - Geo-tagged complaint submission with interactive map pin picker, **Smart Nearby Duplicate Issue Detection** (Haversine proximity check), **Quick Ward Jump presets**, GPS support, and validated multi-image uploads (up to 5 JPEG/PNG/WebP photos, <= 5 MB each).
   - Switchable Card, Table, and Map views in **My Complaints** with CSV export, SLA countdown badges, community priority upvoting, evidence photo lightbox, printable receipts (`@media print` optimized), live status timeline (`statusHistory`), and instant notification bell alerts.
 - **Municipal Admin Portal**:
   - Dedicated **Live Issue Map** (`/admin/map`) with Priority/Status pin color toggle, Urgent Open spotlight filter, rich popups, and quick auto-fit bounds.

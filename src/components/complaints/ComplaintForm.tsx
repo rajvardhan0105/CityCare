@@ -1,20 +1,24 @@
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { LocationPickerMap } from "@/components/complaints/LocationPickerMap";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { isLocalDemoMode } from "@/config/app.config";
 import { useAuth } from "@/hooks/useAuth";
 import { complaintSchema, type ComplaintFormValues } from "@/schemas/complaintSchema";
-import { createComplaint } from "@/services/complaintService";
+import { createComplaint, subscribeAllComplaints } from "@/services/complaintService";
 import { uploadComplaintImages, validateComplaintImages } from "@/services/storageService";
+import type { Complaint } from "@/types/complaint.types";
 import { COMPLAINT_CATEGORIES, COMPLAINT_PRIORITIES, DEFAULT_MAP_CENTER, MAX_UPLOAD_IMAGES } from "@/utils/constants";
 import { generateDraftUploadId } from "@/utils/generateComplaintId";
 import { extractFirebaseErrorMessage } from "@/utils/helpers";
+import { findNearbySimilarComplaints } from "@/utils/mapHelpers";
 
 export function ComplaintForm({ onSuccess }: { onSuccess?: (complaintId: string) => void }) {
   const { firebaseUser } = useAuth();
@@ -22,6 +26,13 @@ export function ComplaintForm({ onSuccess }: { onSuccess?: (complaintId: string)
   const [previews, setPreviews] = useState<string[]>([]);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
+  const [existingComplaints, setExistingComplaints] = useState<Complaint[]>([]);
+  const localMode = isLocalDemoMode();
+
+  useEffect(() => {
+    if (!localMode) return;
+    return subscribeAllComplaints(setExistingComplaints);
+  }, [localMode]);
 
   const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<ComplaintFormValues>({
     resolver: zodResolver(complaintSchema),
@@ -38,6 +49,12 @@ export function ComplaintForm({ onSuccess }: { onSuccess?: (complaintId: string)
 
   const lat = watch("latitude");
   const lng = watch("longitude");
+  const selectedCategory = watch("category");
+
+  const nearbyMatches = useMemo(
+    () => findNearbySimilarComplaints(existingComplaints, selectedCategory, lat, lng, 1200).slice(0, 2),
+    [existingComplaints, selectedCategory, lat, lng]
+  );
 
   const handleFileSelection = (e: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files ?? []);
@@ -123,6 +140,33 @@ export function ComplaintForm({ onSuccess }: { onSuccess?: (complaintId: string)
                 setValue("longitude", nextLng, { shouldValidate: true });
               }}
             />
+            {nearbyMatches.length > 0 && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="space-y-1">
+                    <p className="font-semibold">
+                      Similar active {selectedCategory} issue detected nearby
+                    </p>
+                    <p className="text-amber-800">
+                      You can still submit a new report, or view & upvote an existing report to boost priority:
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {nearbyMatches.map(({ complaint, distanceMeters }) => (
+                        <Link
+                          key={complaint.complaintId}
+                          to={`/track?id=${complaint.complaintId}`}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-white px-2.5 py-1 font-medium text-amber-900 hover:bg-amber-100"
+                        >
+                          <span className="font-mono font-bold text-primary">{complaint.complaintId}</span>
+                          <span>· {distanceMeters}m away</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <div className="space-y-3">
             <Label>Photo Evidence (Up to {MAX_UPLOAD_IMAGES} images, max 5 MB each)</Label>

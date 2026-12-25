@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BellRing, Building2, CheckCircle2, Cloud, MapPin, ShieldCheck, TrendingUp, UserCheck } from "lucide-react";
+import { ArrowRight, BellRing, Building2, CheckCircle2, Cloud, Flame, MapPin, Search, ShieldCheck, ThumbsUp, TrendingUp, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Footer } from "@/components/common/Footer";
 import { Navbar } from "@/components/common/Navbar";
+import { PriorityBadge, StatusBadge } from "@/components/complaints/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { isLocalDemoMode } from "@/config/app.config";
 import { computeAnalyticsFromComplaints } from "@/services/analyticsService";
 import { demoQuickLogin } from "@/services/authService";
@@ -28,6 +30,7 @@ export function Home() {
   const navigate = useNavigate();
   const localMode = isLocalDemoMode();
   const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [quickTrackId, setQuickTrackId] = useState("");
 
   useEffect(() => {
     if (!localMode) return;
@@ -35,6 +38,19 @@ export function Home() {
   }, [localMode]);
 
   const pulse = useMemo(() => computeAnalyticsFromComplaints(complaints), [complaints]);
+  const topPriorityIssues = useMemo(
+    () =>
+      [...complaints]
+        .sort((a, b) => (b.upvotes ?? 0) - (a.upvotes ?? 0))
+        .slice(0, 3),
+    [complaints]
+  );
+
+  const handleQuickTrack = (e: FormEvent) => {
+    e.preventDefault();
+    const cleanId = quickTrackId.trim().toUpperCase();
+    navigate(cleanId ? `/track?id=${encodeURIComponent(cleanId)}` : "/track");
+  };
 
   const handleInstantLaunch = async (targetRole: UserRole) => {
     const { role, profile } = await demoQuickLogin(targetRole);
@@ -90,6 +106,17 @@ export function Home() {
                   </div>
                 </div>
               )}
+              <form onSubmit={handleQuickTrack} className="flex max-w-md items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+                <Search className="ml-2 h-4 w-4 shrink-0 text-slate-400" />
+                <Input
+                  value={quickTrackId}
+                  onChange={(e) => setQuickTrackId(e.target.value)}
+                  placeholder="Quick track ID (e.g. CC-2026-0001)"
+                  aria-label="Quick track complaint ID"
+                  className="h-9 border-0 bg-transparent px-1 font-mono text-xs shadow-none focus-visible:ring-0"
+                />
+                <Button type="submit" size="sm" variant="secondary">Track</Button>
+              </form>
             </div>
             <div className="flex justify-center"><img src={assetUrl("images/hero-city.svg")} alt="Smart City Infrastructure Illustration" className="w-full max-w-lg rounded-2xl shadow-lg" /></div>
           </div>
@@ -112,6 +139,60 @@ export function Home() {
             })}
           </div>
         </section>
+
+        {localMode && topPriorityIssues.length > 0 && (
+          <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-700">
+                  <Flame className="h-3.5 w-3.5" />Live Civic Pulse
+                </span>
+                <h2 className="mt-1 text-2xl font-bold text-slate-900">Top Community-Backed Issues</h2>
+              </div>
+              <Link to="/explore">
+                <Button variant="outline" size="sm">
+                  Explore All on Map <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {topPriorityIssues.map((item) => (
+                <Card key={item.complaintId} className="flex flex-col justify-between transition-shadow hover:shadow-md">
+                  <CardHeader className="space-y-2 pb-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded bg-sky-50 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                        {item.complaintId}
+                      </span>
+                      <StatusBadge status={item.status} />
+                    </div>
+                    <CardTitle className="line-clamp-2 text-base">{item.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 pt-0">
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{item.location}</span>
+                    </p>
+                    <div className="flex items-center justify-between border-t pt-3">
+                      <div className="flex items-center gap-2">
+                        <PriorityBadge priority={item.priority} />
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
+                          <ThumbsUp className="h-3 w-3 text-sky-600" />
+                          {item.upvotes ?? 0}
+                        </span>
+                      </div>
+                      <Link
+                        to={`/track?id=${item.complaintId}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      >
+                        Track <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="border-t bg-slate-50 py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

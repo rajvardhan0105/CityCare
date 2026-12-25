@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Building2, Calendar, CheckCircle2, Clock, Copy, MapPin, Printer, Tag, ThumbsUp, UserCheck, X } from "lucide-react";
+import { Building2, Calendar, Check, CheckCircle2, Clock, Copy, MapPin, Printer, Tag, ThumbsUp, UserCheck, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { LocationPickerMap } from "@/components/complaints/LocationPickerMap";
 import { PriorityBadge, StatusBadge } from "@/components/complaints/StatusBadge";
@@ -8,10 +8,70 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isLocalDemoMode } from "@/config/app.config";
 import { useAuth } from "@/hooks/useAuth";
 import { toggleComplaintUpvote } from "@/services/complaintService";
-import type { Complaint, StatusHistoryEntry } from "@/types/complaint.types";
+import type { Complaint, ComplaintStatus, StatusHistoryEntry } from "@/types/complaint.types";
 import type { Department } from "@/types/department.types";
 import { formatDateTime } from "@/utils/formatDate";
 import { assetUrl, cn, getSlaInfo } from "@/utils/helpers";
+
+const RESOLUTION_STAGES: ComplaintStatus[] = [
+  "Submitted",
+  "Under Review",
+  "Assigned",
+  "In Progress",
+  "Resolved",
+];
+
+function ResolutionStepper({ status }: { status: ComplaintStatus }) {
+  if (status === "Rejected") {
+    return (
+      <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-sm text-rose-800">
+        <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+        <div>
+          <p className="font-semibold">Complaint Closed / Rejected</p>
+          <p className="text-xs text-rose-700">See official municipal remarks in the audit trail below.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const activeIdx = Math.max(0, RESOLUTION_STAGES.indexOf(status));
+
+  return (
+    <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        Civic Resolution Progress
+      </p>
+      <div className="grid grid-cols-5 gap-2">
+        {RESOLUTION_STAGES.map((stage, idx) => {
+          const isCompleted = idx < activeIdx || status === "Resolved";
+          const isCurrent = idx === activeIdx && status !== "Resolved";
+          return (
+            <div key={stage} className="flex flex-col items-center text-center">
+              <div
+                className={cn(
+                  "flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold transition-all",
+                  isCompleted && "border-emerald-600 bg-emerald-600 text-white",
+                  isCurrent && "border-sky-600 bg-sky-600 text-white ring-4 ring-sky-100",
+                  !isCompleted && !isCurrent && "border-slate-300 bg-white text-slate-400"
+                )}
+              >
+                {isCompleted ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+              </div>
+              <span
+                className={cn(
+                  "mt-1.5 text-[11px] leading-tight",
+                  isCompleted || isCurrent ? "font-semibold text-slate-900" : "text-slate-400"
+                )}
+              >
+                {stage}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function ComplaintDetails({ complaint, history, department }: { complaint: Complaint; history: StatusHistoryEntry[]; department?: Department | null }) {
   const { firebaseUser } = useAuth();
@@ -88,6 +148,7 @@ export function ComplaintDetails({ complaint, history, department }: { complaint
           </div>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
+          <ResolutionStepper status={complaint.status} />
           <div><h4 className="mb-1.5 text-sm font-semibold text-slate-900">Description</h4><p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{complaint.description}</p></div>
           <div className="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
             <div className="space-y-1"><p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Building2 className="h-3.5 w-3.5" /> Assigned Department</p><p className="text-sm font-semibold text-slate-900">{department?.name ?? "Pending Assignment"}</p></div>

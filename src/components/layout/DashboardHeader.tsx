@@ -1,13 +1,26 @@
-import { Menu } from "lucide-react";
+import { ArrowLeftRight, Menu } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { isLocalDemoMode } from "@/config/app.config";
 import { useAuth } from "@/hooks/useAuth";
+import { demoQuickLogin } from "@/services/authService";
 
 export function DashboardHeader({ title, onOpenMobileMenu }: { title: string; onOpenMobileMenu: () => void }) {
   const { profile, firebaseUser, role } = useAuth();
+  const navigate = useNavigate();
   const displayName = profile?.name || firebaseUser?.displayName || "CityCare User";
+  const localMode = isLocalDemoMode();
+
+  const handleSwitchDemoRole = async () => {
+    const targetRole = role === "admin" ? "citizen" : "admin";
+    const { profile: nextProfile } = await demoQuickLogin(targetRole);
+    toast.success(`Switched to ${targetRole === "admin" ? "Admin" : "Citizen"} Demo (${nextProfile.name}).`);
+    navigate(targetRole === "admin" ? "/admin/dashboard" : "/citizen/dashboard");
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-white px-4 sm:px-6 print:hidden">
@@ -18,8 +31,20 @@ export function DashboardHeader({ title, onOpenMobileMenu }: { title: string; on
         <h1 className="text-lg font-semibold text-slate-900 sm:text-xl">{title}</h1>
       </div>
       <div className="flex items-center gap-3">
+        {localMode && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void handleSwitchDemoRole()}
+            className="hidden sm:inline-flex"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5 text-primary" />
+            Switch to {role === "admin" ? "Citizen" : "Admin"}
+          </Button>
+        )}
         <Badge variant="outline" className="hidden border-sky-200 bg-sky-50 text-[11px] font-medium text-sky-800 md:inline-flex">
-          {isLocalDemoMode() ? "Instant Demo Mode" : "Firebase Cloud"}
+          {localMode ? "Instant Demo Mode" : "Firebase Cloud"}
         </Badge>
         <NotificationBell />
         <div className="flex items-center gap-2.5 border-l pl-3">

@@ -12,8 +12,10 @@ import type { Complaint } from "@/types/complaint.types";
 import { DEFAULT_MAP_CENTER, STATUS_TRANSITIONS } from "@/utils/constants";
 import { formatComplaintId } from "@/utils/generateComplaintId";
 import {
+  calculateDistanceMeters,
   computeMapCenter,
   filterGeotaggedComplaints,
+  findNearbySimilarComplaints,
   getPriorityPinColor,
   getStatusPinColor,
   hasValidCoordinates,
@@ -238,5 +240,43 @@ describe("Complaint validation, ID formatting, storage, analytics & map utilitie
     );
     expect(screen.getByText("Public Complaint Status Tracker")).toBeInTheDocument();
     expect(screen.getByText("Live Citywide Issue Explorer")).toBeInTheDocument();
+  });
+
+  it("detects nearby active similar complaints by Haversine distance", () => {
+    expect(calculateDistanceMeters(28.6139, 77.209, 28.6139, 77.209)).toBe(0);
+
+    const nearbyActive: Complaint = {
+      ...baseComplaint,
+      complaintId: "CC-2026-0091",
+      latitude: 28.615,
+      longitude: 77.21,
+      status: "In Progress",
+    };
+    const farActive: Complaint = {
+      ...baseComplaint,
+      complaintId: "CC-2026-0092",
+      latitude: 28.7,
+      longitude: 77.3,
+      status: "Submitted",
+    };
+    const nearbyResolved: Complaint = {
+      ...baseComplaint,
+      complaintId: "CC-2026-0093",
+      latitude: 28.614,
+      longitude: 77.2091,
+      status: "Resolved",
+    };
+
+    const matches = findNearbySimilarComplaints(
+      [nearbyActive, farActive, nearbyResolved],
+      baseComplaint.category,
+      28.6139,
+      77.209,
+      1200
+    );
+    expect(matches).toHaveLength(1);
+    expect(matches[0].complaint.complaintId).toBe("CC-2026-0091");
+    expect(matches[0].distanceMeters).toBeGreaterThan(0);
+    expect(matches[0].distanceMeters).toBeLessThanOrEqual(1200);
   });
 });
